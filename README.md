@@ -1,6 +1,6 @@
 # LogQuant
 
-An Autonomous Multi-Agent System for Log-Based Root Cause Analysis and Anomaly Detection.
+An Evaluation of Evidence Selection and Multi-Agent Workflows for LLM-Based Root Cause Analysis
 
 The local evaluation fixture, structured ingestion, feature normalization and
 30-second windows are implemented. Analysis supports healthy-only TF-IDF/Isolation

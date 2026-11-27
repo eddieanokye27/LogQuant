@@ -1,50 +1,101 @@
 # LogQuant
 
-An Evaluation of Evidence Selection and Multi-Agent Workflows for LLM-Based Root Cause Analysis
+**An Evaluation of Evidence Selection and Multi-Agent Workflows for LLM-Based Root Cause Analysis**
 
-The local evaluation fixture, structured ingestion, feature normalization and
-30-second windows are implemented. Analysis supports healthy-only TF-IDF/Isolation
-Forest, development-only frozen thresholds/candidate grouping and deterministic
-bounded offline evidence bundles. Typed Triage/RCA contracts, deterministic
-prompts and response validation have offline CLIs. A minimal local LangGraph
-workflow and OpenAI adapter are verified with mocked HTTP and one complete
-synthetic live smoke. The uniform-v4 training/development stage now has nineteen
-accepted runs and a research detector fitted on six new healthy training runs.
-Historical TF-IDF/IF calibration remains infeasible under the unchanged objective.
-A later bounded study qualified a generic error-fraction baseline on development;
-the fixed held-out comparison has now completed once. One authorized linear-TF
-comparison also remained infeasible, with its model and null-threshold result
-saved separately. See the [comparison and demo-artifact inventory](docs/validation/2026-11-12-linear-tf-window-v2.md).
-A read-only Streamlit demo now displays saved development scores and a separate,
-clearly labelled synthetic evidence/RCA walkthrough. See the
-[demo instructions and verification](docs/validation/2026-11-12-streamlit-saved-demo.md) and
-[original research report](docs/validation/2026-11-12-research-v4-01.md).
-See [current status](docs/status.md) and the [architecture](docs/architecture.md).
+LogQuant is an undergraduate honours project that studies how much diagnostic
+evidence a large language model needs to identify faults in application and
+database logs. It combines log parsing, window-based anomaly scoring, bounded
+evidence selection, and Triage and root-cause analysis (RCA) agents. A controlled
+FastAPI and PostgreSQL fixture supplies runs with independently verified faults
+and recovery. Fault labels and administrative controls stay separate from the
+diagnostic logs supplied to the detector and agents.
 
-Run the local demo in its **separate** UI environment:
+## What is implemented
+
+- A Docker Compose evaluation fixture with five fault categories: database
+  unavailable, invalid database credentials, application exception, database
+  permission denied, and database lock contention.
+- Strict ingestion of application and PostgreSQL JSONL logs, feature
+  normalization, and 30-second observed-event windows.
+- Healthy-only TF-IDF and Isolation Forest models, development-only threshold
+  calibration, candidate grouping, and bounded selection of original log records
+  with stable citations and omission audits.
+- Three fixed diagnostic workflows: chunked complete-log RCA (A2-v3), selected
+  evidence sent directly to RCA (B-final-v1), and the same selected evidence sent
+  through Triage and RCA (C-final-v1). Responses are checked against typed
+  schemas, citation membership, and applicable chronology rules.
+- A local, read-only Streamlit demo and tools that render tables and figures from
+  saved study artifacts. The demo does not run models or call an LLM provider.
+
+## Evaluation results
+
+The primary study used six healthy training runs, thirteen development runs, and
+thirteen selected held-out runs: ten faulty cases (two per category) and three
+healthy controls. Entire runs stayed in one split. The fixed held-out comparison
+was executed once; all 39 workflow outcomes and unsuccessful cases were retained.
+
+The two tested TF-IDF/Isolation Forest representations did not meet the
+development requirement of at least 80% faulty-run recall with zero healthy
+candidate runs, so neither received a usable research alert threshold. An
+approved severity-fraction rule was selected on development instead. On the
+held-out runs, it flagged 9/10 faulty cases and 0/3 healthy controls. This is
+whole-run detection, not proof of detection during the fault interval.
+
+| Held-out measure | A2-v3 | B-final-v1 | C-final-v1 |
+| --- | ---: | ---: | ---: |
+| Correct leading fault category, all faulty runs | 10/10 | 9/10 | 4/10 |
+| Structurally validated responses, all cases | 13/13 | 9/13 | 4/13 |
+| Provider calls, all cases | 33 | 9 | 13 |
+| Recorded token-price cost, USD | 2.64343050 | 0.56996175 | 0.88595925 |
+
+Top-2 category scoring added no successful case. B and C both missed one
+application-exception run because the frozen detector produced no candidate.
+Five additional C cases stopped after Triage validation: four chronology failures
+and one citation failure. No failed case was removed from the denominator. The
+costs are estimates from recorded token usage under the study's fixed price
+schedule, not provider invoices; they include failed calls. Agent-phase times
+exclude shared collection, ingestion, detection, and evidence preparation.
+
+The sample is small and covers one controlled application and database. Correct
+fault categories do not establish that every explanation is factually supported
+or that a mitigation is safe. A separate AI-assisted explanation review has been
+completed, but independent human ratings are still pending.
+
+## Run the local demo
+
+Run these commands from the repository root on the qualified Apple Silicon Mac.
+The demo dependency lock targets Python 3.13.5 and is separate from the analysis
+environment.
 
 ```sh
 /opt/anaconda3/bin/python -m venv .venv-demo
 .venv-demo/bin/python -m pip install --no-deps -r demo/requirements.lock
-.venv-demo/bin/python -m streamlit run demo/app.py
+.venv-demo/bin/python -m streamlit run demo/app.py --server.address 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8501**. No API key, Docker or model loading is needed.
-The page reads retained local JSON artifacts; unavailable files are reported
-explicitly. Neither historical ML detector has a calibrated research threshold; the separate
-saved study summary shows the development-qualified simple baseline. Do not install
-Streamlit into the frozen analysis `.venv`. See [demo/README.md](demo/README.md)
-for tests and the three-minute walkthrough.
+Open `http://127.0.0.1:8501` and stop the server with Ctrl+C. No API key or
+Docker service is needed. The demo displays saved development scores, held-out
+summary results, and a separate synthetic evidence/RCA walkthrough. It reports
+missing or mismatched artifacts as unavailable. The research logs and results are
+local files excluded from Git, so a fresh checkout will not contain the study
+data needed for all panels.
 
-The demo also presents the audited held-out results: A2-v3 10/10,
-B-final-v1 9/10 and C-final-v1 4/10 faulty-run category success, with all
-failures retained. Human explanation-support ratings remain pending.
-See the [current report draft](docs/research-report-draft.md),
-[reproducible tables/figures](docs/validation/2026-11-22-report-completion.md)
-and [human review guide](docs/validation/2026-11-22-human-review-guide.md).
+To check the demo and render saved report tables and figures into a **new** output
+directory when the retained local artifacts are available:
 
-For ingestion, use Python 3.11+ in its own environment (this Mac has Python 3.13
-at `/opt/anaconda3/bin/python`; the system Python 3.9 is insufficient):
+```sh
+.venv-demo/bin/python -m pytest -q demo/test_app.py demo/test_study.py reporting/test_final_results.py
+.venv-demo/bin/python -m reporting.final_results --output-dir /tmp/logquant-report-copy
+```
+
+The renderer rejects an existing destination. Neither command repeats the
+held-out experiment or calls the provider.
+
+## Install the analysis tools
+
+The frozen analysis lock was qualified for Python 3.13.5 on Apple Silicon/macOS
+15 or later. Other platforms need a separately reviewed dependency lock. Keep
+this environment separate from `.venv-demo`.
 
 ```sh
 /opt/anaconda3/bin/python -m venv .venv
@@ -52,99 +103,50 @@ at `/opt/anaconda3/bin/python`; the system Python 3.9 is insufficient):
 .venv/bin/python -m pip install --no-deps --no-build-isolation -e .
 .venv/bin/python scripts/cache_analysis_tokenizer.py
 .venv/bin/python -m pytest -q
-.venv/bin/logquant-ingest \
-  logquant-fixture/validation-runs/79cc295efae946348240d6893749d1fc/30da5d5ed82e493d8669c78b8631df02/diagnostic \
-  --output-dir results/ingestion/example-healthy
 ```
 
-The CLI reads only `application.jsonl` and `postgresql.jsonl`, rejects symlinks,
-and writes normalized records plus a separate report outside the source. It
-fails explicitly on input errors by default. `--permissive` allows partial
-records with an incomplete report and exit 2; `--overwrite` explicitly replaces
-existing ingestion outputs. See the [input/API/CLI contracts](docs/ingestion.md).
-
-The [fixture](logquant-fixture/README.md) has its own frozen Docker/dependency
-environment. Installing LogQuant does not rebuild or change that environment.
-
-To build separate feature documents and observed-event windows for one run:
+To parse one run, set `RUN_DIR` to a directory containing `application.jsonl`
+and `postgresql.jsonl`. Use a unique output directory for each command:
 
 ```sh
-RUN_ID=30da5d5ed82e493d8669c78b8631df02
-.venv/bin/logquant-features \
-  "logquant-fixture/validation-runs/79cc295efae946348240d6893749d1fc/$RUN_ID/diagnostic" \
-  --run-id "$RUN_ID" --output-dir results/features/example-healthy
+RUN_DIR=/absolute/path/to/diagnostic
+RUN_ID=example-run
+.venv/bin/logquant-ingest "$RUN_DIR" --output-dir results/ingestion/example
+.venv/bin/logquant-features "$RUN_DIR" --run-id "$RUN_ID" --output-dir results/features/example
 ```
 
-If updating an existing editable installation, first run
-`.venv/bin/python -m pip install --no-deps --no-build-isolation -e .` to register commands.
-See the [feature/window contract](docs/features.md) for explicit normalization
-rules, epoch alignment, empty windows and unknown collection-edge coverage.
-These artifacts do not contain TF-IDF vectors or anomaly scores.
+Ingestion fails explicitly on malformed input by default and rejects symlinks.
+`--permissive` writes valid records with an incomplete report and exits with
+status 2; `--overwrite` is required to replace existing outputs. Feature output
+contains normalized records and windows, not fitted vectors or anomaly scores.
+These commands do not start a research evaluation.
 
-The complete analysis lock targets Python 3.13.5 on Apple Silicon/macOS 15+;
-other platforms need a separate reviewed lock. See the [detector contract and
-fit/score commands](docs/detection.md) for a synthetic-only demonstration,
-whole-run eligibility checks, null scores for missing information, and trusted
-model loading. Higher anomaly scores are more unusual, not probabilities;
-the baseline and one separate healthy-only comparison model are fitted, but no
-usable research threshold was selected. The [original real-data report](docs/validation/2026-11-12-research-v4-01.md)
-records all collection outcomes, manual replacement history and unsuccessful
-development calibration. The earlier partial collection remains preserved. The separate
-[threshold policy and CLI](docs/thresholds.md) demonstrate selection, retained
-infeasible outcomes and frozen classification using synthetic fixtures only.
+## Evaluation fixture and repository layout
 
-The [evidence contract and CLI](docs/evidence.md) select original diagnostic
-records around frozen candidate groups, with up to 60 seconds of context per
-side, exact per-bundle byte/record budgets, stable citations and separate omission
-audits. The synthetic demonstration uses explicitly manually assigned scores;
-no LLM calls or research experiments are involved.
-
-See [offline agent contracts and commands](docs/agent-contracts.md) for strict
-status/rank/citation validation, curated omission summaries, versioned prompts,
-explicit input/output budgets and preserved repair attempts. Mock validation
-does not measure diagnosis accuracy or prompt-injection resistance.
-
-The [execution workflow/setup](docs/workflow.md) documents the real SDK/graph
-offline mode, 53-distribution lock, token-estimation assumptions and a prepared
-two-call synthetic live smoke command. Three retained attempts ended in HTTP
-429, Triage truncation, then validated Triage/RCA completion with the separate
-post-failure v2 budget. See the [live report](docs/validation/2026-11-10-live-smoke-three.md)
-for usage and semantic review. This is not research performance or a frozen
-research configuration.
-
-The [continuity investigation](docs/validation/2026-11-11-continuity-investigation.md)
-retains the blocked research campaign, bounded nonresearch diagnostics and a
-proposed recovery decision. Timing metadata was improved, but the mechanism
-remains unresolved and that earlier fixture revision failed qualification;
-no additional research execution is authorized by that proposal.
-
-The preceding [v3 qualification](docs/validation/2026-11-11-v3-qualification-execution.md)
-remains stopped/exhausted after two valid cases and one clock-invalid case.
-The approved [Mac whole-run amendment](docs/whole-run-protocol.md) is implemented,
-synthetically tested and frozen/archived separately. Its single six-case
-nonresearch qualification and independent audits passed in the final environment;
-the allowance is consumed. See the [execution report](docs/validation/2026-11-11-whole-run-qualification-execution.md)
-and [proposed replacement campaign](docs/validation/2026-11-11-replacement-campaign-proposal.md).
-That replacement campaign was subsequently approved and completed for s001–s019;
-see the [results](docs/validation/2026-11-12-research-v4-01.md). All 23 test slots
-remain pending, and no further collection is authorized by that completed task.
-
-The separate [offline evaluation extension](docs/evaluation.md) implements
-three comparison runners, whole-run scoring and usage/report preparation, verified
-with synthetic inputs and mocked transport only. It does not enable research or
-live execution or alter the frozen analysis package. From the repository root:
+The fixture has its own dependency and Docker environment. From
+`logquant-fixture/`, run local tests and manage its lifecycle with:
 
 ```sh
-.venv/bin/python -m evaluation_suite synthetic-demo --output-dir results/my-synthetic-comparison
+python -m pytest -q
+./fixture.sh start
+./fixture.sh integration
+./fixture.sh reset
+./fixture.sh stop
 ```
 
-Use a new output directory. See the [completion audit](docs/validation/2026-11-18-completion-report.md)
-and [report scaffold](docs/research-report-draft.md) for actual checks and remaining
-scientific decisions. Both historical ML thresholds remain null.
+Running the fixture is separate from installing LogQuant.
 
-The newly authorized [bounded research continuation](docs/validation/2026-11-18-bounded-research-study.md)
-completed three predefined diagnostic-estimator comparisons. Each reached 10/10
-faulty development detections with zero candidates on three healthy runs; the
-simplicity rule selects the generic error-fraction baseline. Historical ML models
-remain unsuccessful. See [study commands](study_v1/README.md) and current status.
-New live comparison/held-out results remain pending secure credential and freeze.
+| Directory | Purpose |
+| --- | --- |
+| `logquant-fixture/` | FastAPI/PostgreSQL fixture, traffic generation, faults, and independent verification |
+| `src/logquant/` | Ingestion, features, detector, evidence selection, and agent contracts |
+| `study_v1/` | Frozen study workflows, admission checks, and research tests |
+| `evaluation_suite/` | Offline comparison and scoring components |
+| `demo/` | Read-only Streamlit interface and its tests |
+| `reporting/` | Saved-result rendering and evidence-review tools |
+| `docs/sections/` | Report chapter and appendix drafts |
+| `results/` | Retained local outputs; excluded from Git |
+
+The demo is local and read-only: it does not accept uploads, run live diagnosis,
+or provide a public deployment. The held-out comparison is complete; its saved
+outputs should be inspected rather than rerun or retuned.

@@ -79,7 +79,7 @@ def _fit_prepared(runs: Sequence[FeatureRun], *, provenance: Sequence[TrainingPr
     if not candidates:
         raise ValueError("No usable training documents: all interior documents are empty or all windows are coverage-unknown edges")
     vectorizer = TfidfVectorizer(ngram_range=(config.ngram_min,config.ngram_max),
-        max_features=config.max_features, lowercase=False, sublinear_tf=True, norm="l2",
+        max_features=config.max_features, lowercase=False, sublinear_tf=config.sublinear_tf, norm="l2",
         min_df=1, max_df=1.0, stop_words=None, dtype=np.float64)
     try:
         # This is the only fitted text: complete healthy training WINDOW DOCUMENT fields.
@@ -100,7 +100,7 @@ def _fit_prepared(runs: Sequence[FeatureRun], *, provenance: Sequence[TrainingPr
         training_provenance=[p.model_dump(mode="json") for p in sorted(provenance,key=lambda p:p.run_id)],
         training_windows=[r.model_dump(mode="json") for r in audit], vectorizer_fit_windows=len(candidates),
         detector_fit_windows=count,effective_max_samples=samples,vocabulary_size=len(vectorizer.vocabulary_),
-        fixed_parameters={"lowercase":"False","sublinear_tf":"True","norm":"l2","min_df":"1",
+        fixed_parameters={"lowercase":"False","sublinear_tf":str(config.sublinear_tf),"norm":"l2","min_df":"1",
                           "max_df":"1.0","dtype":"float64","token_pattern":vectorizer.token_pattern,
                           "contamination":"auto (internal offset unused)","n_jobs":"1",
                           "bootstrap":"False","forest_max_features":"1.0"},

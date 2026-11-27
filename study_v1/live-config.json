@@ -1,0 +1,15 @@
+{
+  "schema_version":1,
+  "status":"development-provisional-not-held-out-frozen",
+  "model":"gpt-5.4-mini-2026-03-17",
+  "spending_cap_usd":20,
+  "price_reference":"https://developers.openai.com/api/docs/models/gpt-5.4-mini (verified 2026-11-18)",
+  "input_usd_per_million":0.75,
+  "output_usd_per_million":4.50,
+  "scope":"first-candidate-only; count all attempts; no automatic reruns",
+  "budget":{"context_limit_tokens":400000,"max_input_tokens":390000,"triage_output_tokens":2048,"rca_output_tokens":2048,"triage_rca_reserve_tokens":4096,"timeout_seconds":30.0,"max_repair_attempts":1,"transport_retries":0},
+  "smoke":{"slot":"s007","variants":["full-log","evidence-only","triage-rca"],"maximum_attempts":8,"stop_on_first_execution_failure":true},
+  "prompt_revision_limit":1,
+  "overflow":"Explicit processing failure with zero generation for oversized complete requests; never truncate full-log inputs.",
+  "usage_unknown":"Reserve the full admitted per-call input/output cost permanently until reconciled; never refund unknown usage."
+}

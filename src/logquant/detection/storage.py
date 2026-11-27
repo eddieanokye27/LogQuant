@@ -70,4 +70,7 @@ def load_trusted_artifact(path: str | Path) -> DetectorBundle:
     bundle=pickle.loads(payload)  # Trusted input only; never accept model uploads.
     if not isinstance(bundle,DetectorBundle) or bundle.metadata!=expected:
         raise ValueError("Model payload and metadata do not match")
+    if (bundle.vectorizer.sublinear_tf != expected.config.sublinear_tf
+            or expected.fixed_parameters.get("sublinear_tf") != str(expected.config.sublinear_tf)):
+        raise ValueError("Model TF weighting and representation version do not match")
     return bundle

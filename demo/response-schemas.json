@@ -1,0 +1,349 @@
+{
+  "contract_version": 1,
+  "source_sha256": "93f4d10d910150e9807bcc31e8842eae8a4ea4e818d5cbdb590d1543977345d8",
+  "triage": {
+    "$defs": {
+      "AffectedService": {
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "enum": [
+              "application",
+              "postgresql"
+            ],
+            "title": "Service",
+            "type": "string"
+          },
+          "description": {
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/$defs/Citation"
+            },
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "service",
+          "description",
+          "citations"
+        ],
+        "title": "AffectedService",
+        "type": "object"
+      },
+      "Citation": {
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "line_id"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "Observation": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/$defs/Citation"
+            },
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "citations"
+        ],
+        "title": "Observation",
+        "type": "object"
+      },
+      "TimelineEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "timestamp": {
+            "format": "date-time",
+            "title": "Timestamp",
+            "type": "string"
+          },
+          "description": {
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/$defs/Citation"
+            },
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "timestamp",
+          "description",
+          "citations"
+        ],
+        "title": "TimelineEvent",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "symptoms": {
+        "items": {
+          "$ref": "#/$defs/Observation"
+        },
+        "title": "Symptoms",
+        "type": "array"
+      },
+      "affected_services": {
+        "items": {
+          "$ref": "#/$defs/AffectedService"
+        },
+        "title": "Affected Services",
+        "type": "array"
+      },
+      "timeline": {
+        "items": {
+          "$ref": "#/$defs/TimelineEvent"
+        },
+        "title": "Timeline",
+        "type": "array"
+      },
+      "uncertainties": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Uncertainties",
+        "type": "array"
+      },
+      "evidence_limitations": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Evidence Limitations",
+        "type": "array"
+      }
+    },
+    "required": [
+      "symptoms",
+      "affected_services",
+      "timeline",
+      "uncertainties",
+      "evidence_limitations"
+    ],
+    "title": "TriageResponse",
+    "type": "object"
+  },
+  "rca": {
+    "$defs": {
+      "Category": {
+        "enum": [
+          "Database unavailable",
+          "Invalid database credentials",
+          "Application exception",
+          "Database permission denied",
+          "Database lock contention"
+        ],
+        "title": "Category",
+        "type": "string"
+      },
+      "Citation": {
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "line_id"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "Hypothesis": {
+        "additionalProperties": false,
+        "properties": {
+          "rank": {
+            "maximum": 2,
+            "minimum": 1,
+            "title": "Rank",
+            "type": "integer"
+          },
+          "category": {
+            "$ref": "#/$defs/Category"
+          },
+          "probable_component": {
+            "enum": [
+              "application",
+              "postgresql",
+              "unknown"
+            ],
+            "title": "Probable Component",
+            "type": "string"
+          },
+          "explanation": {
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/$defs/Citation"
+            },
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          },
+          "mitigations": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Mitigations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rank",
+          "category",
+          "probable_component",
+          "explanation",
+          "citations"
+        ],
+        "title": "Hypothesis",
+        "type": "object"
+      },
+      "Observation": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/$defs/Citation"
+            },
+            "minItems": 1,
+            "title": "Citations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "text",
+          "citations"
+        ],
+        "title": "Observation",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "schema_version": {
+        "const": 1,
+        "default": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "status": {
+        "enum": [
+          "diagnosis",
+          "no_incident",
+          "insufficient_evidence"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "summary": {
+        "minLength": 1,
+        "title": "Summary",
+        "type": "string"
+      },
+      "observations": {
+        "items": {
+          "$ref": "#/$defs/Observation"
+        },
+        "title": "Observations",
+        "type": "array"
+      },
+      "hypotheses": {
+        "items": {
+          "$ref": "#/$defs/Hypothesis"
+        },
+        "maxItems": 2,
+        "title": "Hypotheses",
+        "type": "array"
+      },
+      "uncertainties": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Uncertainties",
+        "type": "array"
+      },
+      "evidence_limitations": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "minItems": 1,
+        "title": "Evidence Limitations",
+        "type": "array"
+      }
+    },
+    "required": [
+      "status",
+      "summary",
+      "observations",
+      "hypotheses",
+      "uncertainties",
+      "evidence_limitations"
+    ],
+    "title": "RCAResponse",
+    "type": "object"
+  }
+}

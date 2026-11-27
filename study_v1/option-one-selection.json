@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "protocol": "option-one-v1",
+  "selection_rule": "All healthy test slots plus lexicographically smallest slot ID per existing fault category; sort by slot ID. Manifest only; no observations or outcomes.",
+  "rule_record": "docs/validation/2026-11-18-option-one-protocol.md",
+  "parent_plan_sha256": "3505c0a4bfc87d1e69fb519d53bd54973cf8635256d0e33aaa700c61606fcd2a",
+  "parent_file_sha256": "d4555a304ed9a4791226f0ae34b7702cf28147e1847dbeafc015a7408cf502b4",
+  "selected_slots": [
+    {
+      "slot_id": "s020",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10020,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database lock contention"
+      }
+    },
+    {
+      "slot_id": "s021",
+      "split": "test",
+      "config": {
+        "baseline": 70,
+        "exposure": 180,
+        "recovery": 50,
+        "rate": 6,
+        "concurrency": 4,
+        "seed": 10021,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": null
+      }
+    },
+    {
+      "slot_id": "s024",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10024,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database permission denied"
+      }
+    },
+    {
+      "slot_id": "s025",
+      "split": "test",
+      "config": {
+        "baseline": 50,
+        "exposure": 180,
+        "recovery": 70,
+        "rate": 4,
+        "concurrency": 4,
+        "seed": 10025,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database unavailable"
+      }
+    },
+    {
+      "slot_id": "s026",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10026,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Invalid database credentials"
+      }
+    },
+    {
+      "slot_id": "s031",
+      "split": "test",
+      "config": {
+        "baseline": 50,
+        "exposure": 180,
+        "recovery": 70,
+        "rate": 4,
+        "concurrency": 4,
+        "seed": 10031,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Application exception"
+      }
+    },
+    {
+      "slot_id": "s034",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10034,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": null
+      }
+    },
+    {
+      "slot_id": "s036",
+      "split": "test",
+      "config": {
+        "baseline": 50,
+        "exposure": 180,
+        "recovery": 70,
+        "rate": 4,
+        "concurrency": 4,
+        "seed": 10036,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": null
+      }
+    }
+  ],
+  "deferred_slots": [
+    {
+      "slot_id": "s022",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10022,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database lock contention"
+      }
+    },
+    {
+      "slot_id": "s023",
+      "split": "test",
+      "config": {
+        "baseline": 50,
+        "exposure": 180,
+        "recovery": 70,
+        "rate": 4,
+        "concurrency": 4,
+        "seed": 10023,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database lock contention"
+      }
+    },
+    {
+      "slot_id": "s027",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10027,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database unavailable"
+      }
+    },
+    {
+      "slot_id": "s028",
+      "split": "test",
+      "config": {
+        "baseline": 70,
+        "exposure": 180,
+        "recovery": 50,
+        "rate": 6,
+        "concurrency": 4,
+        "seed": 10028,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database unavailable"
+      }
+    },
+    {
+      "slot_id": "s029",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10029,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database permission denied"
+      }
+    },
+    {
+      "slot_id": "s030",
+      "split": "test",
+      "config": {
+        "baseline": 70,
+        "exposure": 180,
+        "recovery": 50,
+        "rate": 6,
+        "concurrency": 4,
+        "seed": 10030,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database lock contention"
+      }
+    },
+    {
+      "slot_id": "s032",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10032,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database unavailable"
+      }
+    },
+    {
+      "slot_id": "s033",
+      "split": "test",
+      "config": {
+        "baseline": 50,
+        "exposure": 180,
+        "recovery": 70,
+        "rate": 4,
+        "concurrency": 4,
+        "seed": 10033,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database permission denied"
+      }
+    },
+    {
+      "slot_id": "s035",
+      "split": "test",
+      "config": {
+        "baseline": 70,
+        "exposure": 180,
+        "recovery": 50,
+        "rate": 6,
+        "concurrency": 4,
+        "seed": 10035,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Application exception"
+      }
+    },
+    {
+      "slot_id": "s037",
+      "split": "test",
+      "config": {
+        "baseline": 70,
+        "exposure": 180,
+        "recovery": 50,
+        "rate": 6,
+        "concurrency": 4,
+        "seed": 10037,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Database permission denied"
+      }
+    },
+    {
+      "slot_id": "s038",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10038,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Application exception"
+      }
+    },
+    {
+      "slot_id": "s039",
+      "split": "test",
+      "config": {
+        "baseline": 70,
+        "exposure": 180,
+        "recovery": 50,
+        "rate": 6,
+        "concurrency": 4,
+        "seed": 10039,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Invalid database credentials"
+      }
+    },
+    {
+      "slot_id": "s040",
+      "split": "test",
+      "config": {
+        "baseline": 50,
+        "exposure": 180,
+        "recovery": 70,
+        "rate": 4,
+        "concurrency": 4,
+        "seed": 10040,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Invalid database credentials"
+      }
+    },
+    {
+      "slot_id": "s041",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10041,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Application exception"
+      }
+    },
+    {
+      "slot_id": "s042",
+      "split": "test",
+      "config": {
+        "baseline": 60,
+        "exposure": 180,
+        "recovery": 60,
+        "rate": 5,
+        "concurrency": 4,
+        "seed": 10042,
+        "timeout": 4,
+        "poll": 0.25,
+        "verify_timeout": 15,
+        "category": "Invalid database credentials"
+      }
+    }
+  ],
+  "denominators": {
+    "development": {
+      "faulty": 10,
+      "healthy": 3
+    },
+    "test": {
+      "faulty": 5,
+      "healthy": 3
+    },
+    "deferred_faulty": 15
+  }
+}

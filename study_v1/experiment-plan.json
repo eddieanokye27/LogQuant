@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "purpose": "bounded-authorized-development-study",
+  "research_question": "RQ1: detection and healthy-alert trade-off",
+  "training": "results/research-v4-01/analysis/selection/training.json",
+  "development": "results/research-v4-01/analysis/selection/development.json",
+  "expected_runs": {"train": 6, "development": 13},
+  "expected_fit_windows": 54,
+  "historical_comparators": ["sublinear-tf-window-v1", "linear-tf-window-v2"],
+  "methods": [
+    {"id": "severity-fraction-v1", "hypothesis": "Generic diagnostic error burden may expose failures that learned word-space rarity misses.", "definition": "Fraction of records with severity ERROR/FATAL/PANIC or HTTP status >=500, count each record once. No category keywords or learned parameters.", "simplicity_rank": 0},
+    {"id": "signature-novelty-v1", "hypothesis": "Unseen structured diagnostic behavior can be retained instead of discarded by frozen word TF-IDF.", "definition": "Fraction of records whose tuple (service,severity,event,method,normalized route,status class,exception type,SQLSTATE) was absent from eligible healthy training records. Learn only a set of tuples; ignore numeric log messages.", "simplicity_rank": 1},
+    {"id": "token-novelty-v1", "hypothesis": "Explicit word/bigram OOV occurrence fraction can preserve information ignored by frozen TF-IDF, but legitimate numeric novelty may also alert.", "definition": "Fraction of analyzer unigram/bigram occurrences outside the set learned from 54 healthy interior window documents. Existing case-sensitive word tokenizer and 1-2 grams, no feature pruning, no new normalization.", "simplicity_rank": 2}
+  ],
+  "score_convention": "Each estimator implements score_samples as negative burden/novelty fraction; public anomaly score is negative-score_samples, higher-is-more-anomalous. These are not Isolation Forest scores or probabilities.",
+  "calibration": "Existing schema-2 whole-run-v2: strict >, all unique finite interior scores plus nextafter minimum toward -infinity; recall >=0.8 and zero healthy candidates; maximize recall then highest threshold.",
+  "eligibility": "Unchanged complete whole-run validation; all training healthy; no train/dev overlap; diagnostic-only inputs; edge exclusion/null-empty policy unchanged.",
+  "selection_rule": "Among qualifying NEW methods maximize faulty-run recall, then smallest simplicity_rank. Historical models remain comparators and cannot qualify with unsuccessful artifacts.",
+  "stopping_rule": "Exactly these three configurations, one training-state construction and one calibration each. No adaptive settings, feature additions, fits or replacement data. Preserve infeasibility and request amendment if all fail.",
+  "sample_expansion": "None planned. Adequate for bounded feasibility comparison, not deployment false-alert estimation. Any expansion requires a separately approved campaign.",
+  "held_out": "Inaccessible until selected method and comparison live qualification/freeze gates pass. No test observation informs this plan."
+}

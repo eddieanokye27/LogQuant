@@ -1,0 +1,10 @@
+{
+ "purpose":"detector-independent-component-study",
+ "rq":"RQ3",
+ "cohort":"all thirteen existing development runs; later all twenty-three test runs only after final qualification/freeze",
+ "selection":"For each run, chronological original records ordered by existing ingestion tie rules. Retain indices floor(i*(N-1)/(K-1)), i=0..K-1, K=min(N,200); include first and last. No labels, severity, error text, injection times, predictions or detector outcomes enter selection. Do not deduplicate events.",
+ "description":"Uniform bounded complete-run-extent observations, not complete-log analysis. It is a separate component experiment, not variant A or detector success.",
+ "budgets":"Same model, 2048-token output, 30-second timeout, one structured repair. Explicit admission; never silently drop more records to fit.",
+ "pairing":"Single RCA and Triage→RCA receive exactly the same retained source evidence. Report omissions and all-run denominators; no easy-case exclusion.",
+ "stopping":"No selection-rule revisions after results. Preserve overflow/execution failures. No live calls without secure credential and shared $20 ledger."
+}

@@ -1,0 +1,12 @@
+{
+  "manifest": {
+    "path": "results/linear-tf-window-v2-comparison/demo-artifacts.json",
+    "sha256": "3e91dc8be28e2b4f0eceea2dfb8b29d072ceba7b14cd94bfbf537686d07eb422"
+  },
+  "supporting_provenance": [
+    {
+      "path": "results/agents/synthetic-v1/diagnosis/mock-report.json",
+      "sha256": "86992d502b5c79611acfceb1f2c3b6b8c28705fe0c9e5c3ad4d1d6967af6cc73"
+    }
+  ]
+}

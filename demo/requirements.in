@@ -1,0 +1,8 @@
+# UI only. Install into .venv-demo, never the frozen .venv.
+streamlit==1.66.1
+altair==6.3.0
+pandas==3.1.1
+jsonschema==4.26.0
+# Local verification tools, including headless use of the existing Google Chrome.
+pytest==8.3.4
+playwright==1.56.0

@@ -19,6 +19,7 @@ from logquant.training import fit_manifest
 
 CREATE=runpy.run_path(str(Path(__file__).resolve().parents[1]/"scripts/make_synthetic_detector_example.py"))["create_example"]
 FAST=DetectorConfig(n_estimators=12)
+MODES=("sublinear-tf-window-v1", "linear-tf-window-v2")
 
 
 @pytest.fixture
@@ -33,17 +34,19 @@ def first_run(selection):
 
 
 @pytest.mark.parametrize("changes",[{"seed":True},{"seed":-1},{"n_estimators":0},{"max_samples":1},
-                                    {"max_features":0},{"ngram_min":3,"ngram_max":1},{"contamination":.1}])
+                                    {"max_features":0},{"ngram_min":3,"ngram_max":1},{"contamination":.1},
+                                    {"representation_version":"unknown"},{"sublinear_tf":False}])
 def test_invalid_config_rejected(changes):
     with pytest.raises(ValueError):DetectorConfig(**changes)
 
 
+@pytest.mark.parametrize("representation", MODES)
 @pytest.mark.parametrize("case",["nontrain_selection","nontrain_assignment","fault_assignment","fault_verification",
                                 "invalid_verification","invalid_assignment","incomplete_collection","missing_recovery",
                                 "missing_input","validation_collection","duplicate_id","duplicate_directory",
                                 "duplicate_content","conflicting_split","duplicate_slot","per_window_selection",
                                 "simulation_mismatch","count_mismatch","cross_split_slot"])
-def test_training_eligibility_rejected_before_fit(selected,case):
+def test_training_eligibility_rejected_before_fit(selected,case,representation):
     selection=read(selected);directory=first_run(selected)
     assignments_path=directory.parent/"manifest.json";assignments=read(assignments_path)
     ground_path=directory/"evaluation/ground_truth.json";ground=read(ground_path)
@@ -70,10 +73,11 @@ def test_training_eligibility_rejected_before_fit(selected,case):
     elif case=="cross_split_slot":assignments["attempts"].append({**assignments["attempts"][0],"run_id":"unselected-test","split":"test"})
     write(selected,selection);write(assignments_path,assignments);write(ground_path,ground)
     with patch("logquant.training.orchestration._fit_prepared",side_effect=AssertionError("must not fit")):
-        with pytest.raises(ValueError):fit_manifest(selected,config=FAST)
+        with pytest.raises(ValueError):fit_manifest(selected,config=FAST.model_copy(update={"representation_version":representation}))
 
 
-def test_metadata_exclusion_exact_documents_and_sparse_fit(selected):
+@pytest.mark.parametrize("representation", MODES)
+def test_metadata_exclusion_exact_documents_and_sparse_fit(selected, representation):
     selection=read(selected)
     directory=first_run(selected)
     ground_path=directory/"evaluation/ground_truth.json";ground=read(ground_path)
@@ -94,7 +98,7 @@ def test_metadata_exclusion_exact_documents_and_sparse_fit(selected):
         seen.append(matrix.shape)
         return original_forest(self,matrix,*args,**kwargs)
     with patch.object(TfidfVectorizer,"fit_transform",tfidf),patch.object(IsolationForest,"fit",forest):
-        bundle=fit_manifest(selected,config=FAST)
+        bundle=fit_manifest(selected,config=FAST.model_copy(update={"representation_version":representation}))
     assert seen[0][0]==9
     vocabulary=" ".join(bundle.vectorizer.vocabulary_)
     for forbidden in ("SECRETVERIFICATIONTOKEN","SECRETASSIGNMENTTOKEN","synthetic-train","ground_truth.json","application.jsonl"):
@@ -104,10 +108,12 @@ def test_metadata_exclusion_exact_documents_and_sparse_fit(selected):
     assert sum(w.status=="excluded_edge" for w in bundle.metadata.training_windows)==6
 
 
-def test_deterministic_training_order_and_frozen_scoring(selected):
-    one=fit_manifest(selected,config=FAST)
+@pytest.mark.parametrize("representation", MODES)
+def test_deterministic_training_order_and_frozen_scoring(selected, representation):
+    config=FAST.model_copy(update={"representation_version":representation})
+    one=fit_manifest(selected,config=config)
     selection=read(selected);selection["runs"].reverse();write(selected,selection)
-    two=fit_manifest(selected,config=FAST)
+    two=fit_manifest(selected,config=config)
     assert one.vectorizer.vocabulary_==two.vectorizer.vocabulary_
     assert np.array_equal(one.vectorizer.idf_,two.vectorizer.idf_)
     source=selected.parent/"synthetic-score/diagnostic"
@@ -124,8 +130,9 @@ def test_deterministic_training_order_and_frozen_scoring(selected):
     assert all(np.array_equal(a,e.tree_.threshold) for a,e in zip(trees,one.detector.estimators_))
 
 
-def test_score_alignment_empty_windows_and_unknown_edges(selected):
-    bundle=fit_manifest(selected,config=FAST)
+@pytest.mark.parametrize("representation", MODES)
+def test_score_alignment_empty_windows_and_unknown_edges(selected, representation):
+    bundle=fit_manifest(selected,config=FAST.model_copy(update={"representation_version":representation}))
     run=prepare_directory(selected.parent/"synthetic-score/diagnostic",run_id="synthetic-score")
     original=bundle.detector.score_samples
     formats=[]
@@ -186,13 +193,15 @@ def test_no_observations_rejected_without_health_claim(selected, tmp_path):
     assert not (tmp_path / "scores").exists()
 
 
-def test_unseen_vocabulary_vectors_are_unscorable_not_healthy(selected):
+@pytest.mark.parametrize("representation", MODES)
+def test_unseen_vocabulary_vectors_are_unscorable_not_healthy(selected, representation):
     for entry in read(selected)["runs"]:
         path=selected.parent/entry["directory"]/"diagnostic/application.jsonl"
         rows=[json.loads(s) for s in path.read_text().splitlines()]
         for row in rows:row["message"]=" ".join(["alpha"]*100)
         path.write_text("".join(json.dumps(r)+"\n" for r in rows))
-    bundle=fit_manifest(selected,config=DetectorConfig(n_estimators=12,max_features=1,ngram_max=1))
+    bundle=fit_manifest(selected,config=DetectorConfig(n_estimators=12,max_features=1,ngram_max=1,
+                                                    representation_version=representation))
     source=selected.parent/"synthetic-score/diagnostic"
     path=source/"application.jsonl";rows=[json.loads(s) for s in path.read_text().splitlines()]
     for row in rows:row["message"]=" ".join(["quasarunknown"]*100)
@@ -235,8 +244,9 @@ def test_artifact_symlinks_and_source_destinations_rejected(selected,tmp_path):
     with pytest.raises(OSError):load_trusted_artifact(destination)
 
 
-def test_artifact_round_trip_and_no_overwrite(selected,tmp_path):
-    bundle=fit_manifest(selected,config=FAST);destination=tmp_path/"test-only-model"
+@pytest.mark.parametrize("representation", MODES)
+def test_artifact_round_trip_and_no_overwrite(selected,tmp_path,representation):
+    bundle=fit_manifest(selected,config=FAST.model_copy(update={"representation_version":representation}));destination=tmp_path/"test-only-model"
     save_artifact(bundle,destination)
     original={p.name:p.read_bytes() for p in destination.iterdir()}
     with pytest.raises(FileExistsError):save_artifact(bundle,destination)
@@ -279,3 +289,34 @@ def test_incomplete_feature_input_is_not_scored(selected):
     broken=run.model_copy(update={"ingestion_report":run.ingestion_report.model_copy(update={"complete":False})})
     with pytest.raises(ValueError,match="Incomplete"):score_run(bundle,broken)
     with pytest.raises(ValueError,match="contract"):score_run(bundle,run.model_copy(update={"windows":run.windows[1:]}))
+
+
+def test_version_changes_only_tf_weighting_and_preserves_healthy_vocabulary(selected):
+    default=fit_manifest(selected,config=FAST)
+    linear=fit_manifest(selected,config=FAST.model_copy(update={"representation_version":"linear-tf-window-v2"}))
+    assert default.metadata.config.representation_version=="sublinear-tf-window-v1"
+    assert default.vectorizer.sublinear_tf is True and linear.vectorizer.sublinear_tf is False
+    original=default.vectorizer.get_params();changed=linear.vectorizer.get_params()
+    assert {k for k in original if original[k]!=changed[k]}=={"sublinear_tf"}
+    assert default.vectorizer.vocabulary_==linear.vectorizer.vocabulary_
+    assert np.array_equal(default.vectorizer.idf_,linear.vectorizer.idf_)
+    assert default.detector.get_params()==linear.detector.get_params()
+    assert default.metadata.training_windows==linear.metadata.training_windows
+    assert default.metadata.training_provenance==linear.metadata.training_provenance
+    # These known unigrams have equal IDF in this fixture; no matching bigrams.
+    for bundle,tf in [(default,1+np.log(3)),(linear,3)]:
+        vector=bundle.vectorizer.transform(["event event event service"]).toarray()[0]
+        event=bundle.vectorizer.vocabulary_["event"];service=bundle.vectorizer.vocabulary_["service"]
+        assert np.count_nonzero(vector)==2
+        assert vector[event]/vector[service]==pytest.approx(tf)
+        assert np.linalg.norm(vector)==pytest.approx(1)
+    assert linear.metadata.fixed_parameters["sublinear_tf"]=="False"
+
+
+def test_representation_payload_mismatch_rejected(selected,tmp_path):
+    bundle=fit_manifest(selected,config=FAST.model_copy(update={"representation_version":"linear-tf-window-v2"}))
+    bundle.vectorizer.sublinear_tf=True
+    destination=tmp_path/"test-only-inconsistent-model"
+    save_artifact(bundle,destination)
+    with pytest.raises(ValueError,match="TF weighting and representation version"):
+        load_trusted_artifact(destination)

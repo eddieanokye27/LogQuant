@@ -8,6 +8,7 @@ from logquant.ingestion.models import Contract
 
 
 class DetectorConfig(Contract):
+    representation_version: Literal["sublinear-tf-window-v1", "linear-tf-window-v2"] = "sublinear-tf-window-v1"
     seed: int = Field(default=42, ge=0, le=2**32-1)
     n_estimators: int = Field(default=100, ge=1, le=1000)
     max_samples: int = Field(default=256, ge=2, le=1_000_000)
@@ -15,6 +16,11 @@ class DetectorConfig(Contract):
     ngram_min: int = Field(default=1, ge=1, le=3)
     ngram_max: int = Field(default=2, ge=1, le=3)
     edge_policy: Literal["exclude-fit-score-with-coverage-flag"] = "exclude-fit-score-with-coverage-flag"
+
+    @property
+    def sublinear_tf(self) -> bool:
+        """The version selects TF weighting; conflicting independent flags are forbidden."""
+        return self.representation_version == "sublinear-tf-window-v1"
 
     @model_validator(mode="after")
     def ordered_ngrams(self) -> "DetectorConfig":

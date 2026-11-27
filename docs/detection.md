@@ -4,7 +4,10 @@ This milestone implements fitting and raw anomaly scoring, using the existing
 [ingestion](ingestion.md) and [feature/window](features.md) contracts unchanged.
 A research model has now been fitted on six new healthy training runs; the
 [development result](validation/2026-11-12-research-v4-01.md) retains unsuccessful
-whole-run threshold selection. Synthetic examples below remain implementation
+whole-run threshold selection. The separately authorized
+[linear-TF comparison](validation/2026-11-12-linear-tf-window-v2.md) also retained
+an unsuccessful calibration and null threshold. Both models remain separate;
+neither has a usable research alert threshold. Synthetic examples below remain implementation
 checks. Raw scoring does not select alert thresholds or build evidence bundles.
 
 The subsequent [threshold milestone](thresholds.md) now provides separate
@@ -85,6 +88,7 @@ Validated configuration defaults:
 
 ```json
 {
+  "representation_version": "sublinear-tf-window-v1",
   "seed": 42,
   "n_estimators": 100,
   "max_samples": 256,
@@ -98,12 +102,36 @@ Validated configuration defaults:
 `max_features` caps TF-IDF vocabulary, not forest feature subsampling. Integer
 types/ranges and ordered n-grams are checked; unknown options are rejected.
 TF-IDF uses case-sensitive default word tokenization, unigrams/bigrams, L2
-normalization, sublinear term frequency, no stop words, `min_df=1`, `max_df=1.0`
+normalization, version-selected term frequency, no stop words, `min_df=1`, `max_df=1.0`
 and float64. Forest uses one job, no bootstrap, all available features and
 `min(max_samples, usable_windows)` samples. The fixed seed and sorted input make
 repeated fitting deterministic in the qualified environment. The library's
 `contamination="auto"` internal offset is unused; neither `predict` nor
 `decision_function` supplies an alert decision.
+
+`representation_version` has exactly two choices:
+
+- `sublinear-tf-window-v1` (default, including omitted field): `(1 + ln(count)) * idf`.
+- `linear-tf-window-v2`: `count * idf`, selected explicitly in
+  `configs/research-detector-linear-tf-v2.json`.
+
+Both use the same window documents and subsequent L2 normalization. The version
+changes only `TfidfVectorizer.sublinear_tf`; an independent `sublinear_tf` config
+key is rejected to avoid conflicting settings. Model metadata records the version
+in `config` and the effective flag in `fixed_parameters`. Loading rejects a
+vectorizer/flag/version mismatch as well as the existing checksum, exact source,
+dependency and lock mismatches. Nothing extends vocabulary or IDF on inference.
+
+Existing artifacts retain their exact source requirements. The original research
+model remains usable with its preserved compatible source under
+`results/linear-tf-window-v2-comparison/baseline-source/`; the new comparison has
+its own `candidate-source/`. The current loader deliberately rejects the old
+implementation fingerprint. Do not edit metadata/checksums or disable checks to
+load it. See the linked report for the exact archived-source loading command.
+Both snapshots use the unchanged analysis dependency lock; no fixture change or
+new dependency was needed. Adding UI dependencies to that environment would
+invalidate its exact-version match: a saved-artifact demo can read JSON without
+model deserialization, using a separate UI environment.
 
 ## Missing information and inference
 

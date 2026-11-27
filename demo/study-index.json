@@ -1,0 +1,9 @@
+{
+  "purpose": "saved-development-summary-only",
+  "files": {
+    "results/research-development-study-v1/completed.json": "17537770e462ae789ae4d42ae4a25d87ea34ea73a43fad5843f3e067638038ba",
+    "results/research-development-study-v1/severity-fraction-v1/threshold/calibration.json": "de601495f81415896c0b0495c90c4f7c1268236887b1fee3b7e12b000c4f9c24",
+    "results/research-development-study-v1/signature-novelty-v1/threshold/calibration.json": "366167d3fd37b867dd6deb27e3e35d6df87c8d31da9a27bffc9e806ba6bd9f83",
+    "results/research-development-study-v1/token-novelty-v1/threshold/calibration.json": "ba53bb6d1b42852c113128ef6c1208e7707b2f2f55b9323ef8592e5a9c0dc04a"
+  }
+}

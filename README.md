@@ -10,10 +10,38 @@ prompts and response validation have offline CLIs. A minimal local LangGraph
 workflow and OpenAI adapter are verified with mocked HTTP and one complete
 synthetic live smoke. The uniform-v4 training/development stage now has nineteen
 accepted runs and a research detector fitted on six new healthy training runs.
-Development calibration is infeasible under the unchanged recall/zero-healthy-
-candidate objective; no research alert threshold exists. The dashboard remains
-future work. See the [actual research report](docs/validation/2026-11-12-research-v4-01.md).
+Historical TF-IDF/IF calibration remains infeasible under the unchanged objective.
+A later bounded study qualified a generic error-fraction baseline on development;
+the fixed held-out comparison has now completed once. One authorized linear-TF
+comparison also remained infeasible, with its model and null-threshold result
+saved separately. See the [comparison and demo-artifact inventory](docs/validation/2026-11-12-linear-tf-window-v2.md).
+A read-only Streamlit demo now displays saved development scores and a separate,
+clearly labelled synthetic evidence/RCA walkthrough. See the
+[demo instructions and verification](docs/validation/2026-11-12-streamlit-saved-demo.md) and
+[original research report](docs/validation/2026-11-12-research-v4-01.md).
 See [current status](docs/status.md) and the [architecture](docs/architecture.md).
+
+Run the local demo in its **separate** UI environment:
+
+```sh
+/opt/anaconda3/bin/python -m venv .venv-demo
+.venv-demo/bin/python -m pip install --no-deps -r demo/requirements.lock
+.venv-demo/bin/python -m streamlit run demo/app.py
+```
+
+Open **http://127.0.0.1:8501**. No API key, Docker or model loading is needed.
+The page reads retained local JSON artifacts; unavailable files are reported
+explicitly. Neither historical ML detector has a calibrated research threshold; the separate
+saved study summary shows the development-qualified simple baseline. Do not install
+Streamlit into the frozen analysis `.venv`. See [demo/README.md](demo/README.md)
+for tests and the three-minute walkthrough.
+
+The demo also presents the audited held-out results: A2-v3 10/10,
+B-final-v1 9/10 and C-final-v1 4/10 faulty-run category success, with all
+failures retained. Human explanation-support ratings remain pending.
+See the [current report draft](docs/research-report-draft.md),
+[reproducible tables/figures](docs/validation/2026-11-22-report-completion.md)
+and [human review guide](docs/validation/2026-11-22-human-review-guide.md).
 
 For ingestion, use Python 3.11+ in its own environment (this Mac has Python 3.13
 at `/opt/anaconda3/bin/python`; the system Python 3.9 is insufficient):
@@ -58,8 +86,8 @@ other platforms need a separate reviewed lock. See the [detector contract and
 fit/score commands](docs/detection.md) for a synthetic-only demonstration,
 whole-run eligibility checks, null scores for missing information, and trusted
 model loading. Higher anomaly scores are more unusual, not probabilities;
-one healthy-only research model is fitted, but no usable research threshold was
-selected. The [current real-data report](docs/validation/2026-11-12-research-v4-01.md)
+the baseline and one separate healthy-only comparison model are fitted, but no
+usable research threshold was selected. The [original real-data report](docs/validation/2026-11-12-research-v4-01.md)
 records all collection outcomes, manual replacement history and unsuccessful
 development calibration. The earlier partial collection remains preserved. The separate
 [threshold policy and CLI](docs/thresholds.md) demonstrate selection, retained
@@ -100,3 +128,23 @@ and [proposed replacement campaign](docs/validation/2026-11-11-replacement-campa
 That replacement campaign was subsequently approved and completed for s001–s019;
 see the [results](docs/validation/2026-11-12-research-v4-01.md). All 23 test slots
 remain pending, and no further collection is authorized by that completed task.
+
+The separate [offline evaluation extension](docs/evaluation.md) implements
+three comparison runners, whole-run scoring and usage/report preparation, verified
+with synthetic inputs and mocked transport only. It does not enable research or
+live execution or alter the frozen analysis package. From the repository root:
+
+```sh
+.venv/bin/python -m evaluation_suite synthetic-demo --output-dir results/my-synthetic-comparison
+```
+
+Use a new output directory. See the [completion audit](docs/validation/2026-11-18-completion-report.md)
+and [report scaffold](docs/research-report-draft.md) for actual checks and remaining
+scientific decisions. Both historical ML thresholds remain null.
+
+The newly authorized [bounded research continuation](docs/validation/2026-11-18-bounded-research-study.md)
+completed three predefined diagnostic-estimator comparisons. Each reached 10/10
+faulty development detections with zero candidates on three healthy runs; the
+simplicity rule selects the generic error-fraction baseline. Historical ML models
+remain unsuccessful. See [study commands](study_v1/README.md) and current status.
+New live comparison/held-out results remain pending secure credential and freeze.
